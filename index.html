@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Future Textile - Tekstil Atıklarına Karşı Bir Çözüm</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoMdT9m+0oWp/s/9v+eL+uQ2e1xL4k0f+fG5wD4=" crossorigin="" />
+    
+    <style>
+        /* --- TEMEL STİLLER --- */
+        :root {
+            --primary-green: #2ecc71; /* Ana Yeşil */
+            --secondary-blue: #3498db; /* İkincil Mavi */
+            --dark-text: #333; /* Koyu Metin Rengi */
+            --light-text: #f8f9fa; /* Açık Metin Rengi */
+            --section-bg: #f8f9fa; /* Bölüm Arkaplan Rengi */
+            --header-bg: #ffffff; /* Header Arkaplanı */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth; /* Yumuşak kaydırma efekti */
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.7;
+            color: var(--dark-text);
+            background-color: var(--header-bg);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            overflow: hidden;
+            padding: 0 2rem;
+        }
+
+        h1, h2, h3 {
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            text-align: center;
+            padding-bottom: 1rem;
+            color: var(--primary-green);
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        section {
+            padding: 5rem 0;
+        }
+
+        /* --- HEADER / NAVİGASYON --- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--header-bg);
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar .logo {
+            font-size: 1.7rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #2ecc71 0%, #f1c40f 50%, #3498db 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-fill-color: transparent;
+            text-decoration: none;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 12px #2ecc7133;
+            transition: background-position 1s;
+            background-size: 200% 100%;
+            background-position: 0% 50%;
+            cursor: pointer;
+        }
+        .navbar .logo:hover {
+            background-position: 100% 50%;
+            text-shadow: 0 4px 24px #f1c40f44;
+        }
+
+        .navbar ul {
+            display: flex;
+            list-style: none;
+        }
+
+        .navbar ul li {
+            margin-left: 1.5rem;
+        }
+
+        .navbar ul li a {
+            text-decoration: none;
+            color: var(--dark-text);
+            font-weight: 700;
+            padding: 0.2rem 0.7rem;
+            border-radius: 6px;
+            background: linear-gradient(90deg, #fff 60%, #2ecc7111 100%);
+            transition: background 0.3s, color 0.3s;
+            position: relative;
+        }
+        .navbar ul li a:hover {
+            background: linear-gradient(90deg, #2ecc71 0%, #f1c40f 50%, #3498db 100%);
+            color: #fff;
+            box-shadow: 0 2px 12px #2ecc7133;
+        }
+
+        /* --- ANA BÖLÜM (HERO) --- */
+        #home {
+            background: linear-gradient(135deg, #2ecc71 0%, #3498db 50%, #f1c40f 100%), url('https://images.unsplash.com/photo-1593113598332-cd288d6494a4?q=80&w=2070&auto=format&fit=crop') no-repeat center center/cover;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: var(--light-text);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #home::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 20% 30%, #f1c40f55 0%, transparent 60%),
+                        radial-gradient(circle at 80% 70%, #e1705555 0%, transparent 60%),
+                        radial-gradient(circle at 50% 90%, #00b89455 0%, transparent 60%);
+            z-index: 1;
+        }
+
+        #home h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 4px 24px #222, 0 1px 0 #fff;
+            background: linear-gradient(90deg, #fff 20%, #f1c40f 50%, #2ecc71 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: colorMove 3s linear infinite alternate;
+        }
+
+        @keyframes colorMove {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        #home p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 2;
+            color: #fff;
+            text-shadow: 0 2px 8px #222;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #2ecc71 60%, #f1c40f 100%);
+            color: #fff;
+            box-shadow: 0 2px 12px #2ecc7166;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(90deg, #f1c40f 0%, #2ecc71 100%);
+            color: #fff;
+            box-shadow: 0 4px 24px #f1c40f66;
+            transform: scale(1.07);
+        }
+        .btn-secondary {
+            background: linear-gradient(90deg, #3498db 60%, #e17055 100%);
+            color: #fff;
+            border: none;
+            box-shadow: 0 2px 12px #3498db66;
+        }
+        .btn-secondary:hover {
+            background: linear-gradient(90deg, #e17055 0%, #3498db 100%);
+            color: #fff;
+            box-shadow: 0 4px 24px #e1705566;
+            transform: scale(1.07);
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-green);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background-color: #27ae60;
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: #fff;
+            border: 2px solid var(--primary-green);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--primary-green);
+            color: #fff;
+        }
+
+        .btn-tertiary { /* YENİ: Bağış butonu için */
+            background-color: var(--secondary-blue);
+            color: #fff;
+            border: 2px solid var(--secondary-blue);
+        }
+
+        .btn-tertiary:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+        }
+
+        /* --- BÖLÜMLER --- */
+        #about {
+            background: linear-gradient(120deg, #f1c40f 0%, #fffbe6 100%);
+            position: relative;
+        }
+        #about::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 80% 20%, #2ecc7144 0%, transparent 60%);
+            z-index: 0;
+        }
+        #about .container, #about h2, #about p {
+            position: relative;
+            z-index: 1;
+        }
+
+        #solutions {
+            background: linear-gradient(120deg, #e17055 0%, #fff 100%);
+            position: relative;
+        }
+        #solutions::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 10% 80%, #3498db33 0%, transparent 60%);
+            z-index: 0;
+        }
+        #solutions .container, #solutions h2, #solutions p {
+            position: relative;
+            z-index: 1;
+        }
+
+        #problem {
+            background: linear-gradient(120deg, #00b894 0%, #f8f9fa 100%);
+            position: relative;
+        }
+        #problem::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 90% 10%, #f1c40f33 0%, transparent 60%);
+            z-index: 0;
+        }
+        #problem .container, #problem h2, #problem p {
+            position: relative;
+            z-index: 1;
+        }
+
+        #inspirations {
+            background: linear-gradient(120deg, #a29bfe 0%, #fff 100%);
+            position: relative;
+        }
+        #inspirations::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 50% 90%, #00b89433 0%, transparent 60%);
+            z-index: 0;
+        }
+        #inspirations .container, #inspirations h2, #inspirations p {
+            position: relative;
+            z-index: 1;
+        }
+
+        #donate {
+            background: linear-gradient(120deg, #fff 0%, #2ecc71 100%);
+            position: relative;
+        }
+        #donate::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 10% 10%, #f1c40f33 0%, transparent 60%);
+            z-index: 0;
+        }
+        #donate .container, #donate h2, #donate p {
+            position: relative;
+            z-index: 1;
+        }
+
+        #faq {
+            background: linear-gradient(120deg, #f1c40f 0%, #e17055 100%);
+            position: relative;
+        }
+        #faq::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 80% 80%, #2ecc7133 0%, transparent 60%);
+            z-index: 0;
+        }
+        #faq .container, #faq h2, #faq p {
+            position: relative;
+            z-index: 1;
+        }
+
+        #contact {
+            background: linear-gradient(120deg, #3498db 0%, #fff 100%);
+            position: relative;
+        }
+        #contact::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 20% 80%, #f1c40f33 0%, transparent 60%);
+            z-index: 0;
+        }
+        #contact .container, #contact h2, #contact p {
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .card {
+            background: linear-gradient(120deg, #fff 60%, #f1c40f22 100%);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 6px 24px 0 #2ecc7133, 0 1.5px 6px #e1705522;
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 12px 32px 0 #2ecc7155, 0 3px 12px #e1705544;
+        }
+
+        .card i {
+            font-size: 3rem;
+            color: var(--secondary-blue);
+            margin-bottom: 1rem;
+        }
+        
+        .card h3 {
+            color: #2ecc71;
+            font-size: 1.5rem;
+            background: linear-gradient(90deg, #2ecc71 60%, #3498db 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-fill-color: transparent;
+            text-shadow: 0 2px 8px #e1705522;
+        }
+
+        /* İlham Veren Çalışmalar Bölümü */
+        .video-card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+            text-align: left;
+        }
+
+        .video-thumbnail {
+            position: relative;
+        }
+
+        .video-thumbnail img {
+            width: 100%;
+            display: block;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .video-thumbnail .play-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            color: rgba(255, 255, 255, 0.8);
+            transition: transform 0.3s ease;
+        }
+
+        .video-card:hover .play-icon {
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+
+        .video-content {
+            padding: 1.5rem;
+        }
+
+        .video-content h4 {
+            font-size: 1.2rem;
+            color: var(--dark-text);
+        }
+
+        .video-content p {
+            font-size: 0.9rem;
+            color: #777;
+        }
+
+        .video-content a {
+            text-decoration: none;
+            color: var(--primary-green);
+            font-weight: 600;
+        }
+
+        .video-content a:hover {
+            text-decoration: underline;
+        }
+
+        /* Topluluğa Sor (Soru-Cevap) Bölümü */
+        #qa .container {
+            max-width: 900px;
+        }
+
+        .question-form {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 3rem;
+        }
+
+        .question-form h3 {
+            text-align: center;
+            color: var(--secondary-blue);
+            font-size: 1.8rem;
+        }
+
+        .question-form textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            min-height: 100px;
+            margin-bottom: 1rem;
+        }
+
+        .question-form .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--secondary-blue);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .qa-feed .qa-item {
+            background: #fff;
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary-green);
+        }
+
+        .qa-item .question {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .qa-item .question i {
+            color: var(--primary-green);
+            font-size: 1.5rem;
+        }
+
+        .qa-item .answer {
+            padding-left: 2.5rem;
+            color: #555;
+        }
+
+        /* FAQ Bölümü */
+        .faq-item {
+            background: #fff;
+            margin-bottom: 1rem;
+            padding: 1rem 1.5rem;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .faq-item h4 {
+            font-weight: 600;
+        }
+
+        /* Bağış Bölümü */
+        #donate .donate-content {
+            text-align: center;
+            max-width: 700px;
+            margin: auto;
+        }
+        #donate .donate-content h3 {
+            color: var(--primary-green);
+        }
+        #donate .donate-content .quote {
+            font-style: italic;
+            margin: 1.5rem 0;
+            font-size: 1.1rem;
+            color: #555;
+        }
+
+        /* İletişim Bölümü ve Harita */
+        #contact form {
+            max-width: 600px;
+            margin: 2rem auto;
+            display: flex;
+            flex-direction: column;
+        }
+        #contact input, #contact textarea {
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            font-family: 'Poppins', sans-serif;
+        }
+        #contact button {
+            padding: 1rem;
+            background-color: var(--secondary-blue);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+        #contact button:hover {
+            background-color: #2980b9;
+        }
+        #map { /* Harita için CSS */
+            height: 400px;
+            width: 100%;
+            margin-top: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        /* FOOTER */
+        .footer {
+            background-color: var(--dark-text);
+            color: var(--light-text);
+            text-align: center;
+            padding: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="container">
+            <a href="#home" class="logo">Future Textile</a>
+            <ul>
+                <li><a href="#about">Hakkımızda</a></li>
+                    <li><a href="#motto">Mottomuz</a></li>
+                <li><a href="#problem">Problem</a></li>
+                <li><a href="#solutions">Çözümler</a></li>
+                <li><a href="#inspirations">İlham Al</a></li>
+                <li><a href="#donate">Bağış</a></li> <li><a href="#faq">SSS</a></li>
+                <li><a href="#contact">İletişim</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section id="home">
+        <h1>Modayı Değil, Geleceği Dönüştür.</h1>
+        <p>Tekstil atıklarına karşı farkındalık yaratıyor, sürdürülebilir ve yaratıcı çözümler sunuyoruz.</p>
+        <div class="hero-buttons">
+            <a href="#problem" class="btn btn-primary">Problemi Keşfet</a>
+            <a href="#qa" class="btn btn-secondary">Topluluğa Sor</a>
+        </div>
+
+    </section>
+
+    <section id="motto" style="background: linear-gradient(120deg, #f1c40f 0%, #2ecc71 100%); padding: 3rem 0; position: relative;">
+        <div class="container" style="text-align:center;">
+            <h2 style="font-size:2.2rem; color:#fff; text-shadow:0 2px 12px #2ecc7133; margin-bottom:1.5rem; letter-spacing:2px;">Mottomuz</h2>
+            <div style="font-size:2rem; font-weight:700; color:#145a32; letter-spacing:1px; text-shadow:0 2px 12px #fff, 0 1px 0 #f1c40f;">
+                Azalt, Yeniden Kullan, Geri Dönüştür
+            </div>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="container">
+            <h2>Biz Kimiz?</h2>
+            <p>Dönüşüm Atölyesi, tekstil endüstrisinin çevre üzerindeki olumsuz etkilerini azaltmayı amaçlayan bir farkındalık ve topluluk platformudur. Hızlı moda kültürünün yarattığı atık sorununa dikkat çekmek, tüketicileri bilinçlendirmek ve atıklara ikinci bir şans vermek için yola çıktık. Amacımız, eski kıyafetlerin çöp olmadığını, yaratıcı DIY (Kendin Yap) projeleri ve doğru geri dönüşüm yöntemleriyle değerli birer kaynağa dönüşebileceğini göstermektir.</p>
+        </div>
+    </section>
+
+    <section id="problem">
+        <div class="container">
+            <h2>Problem: Tekstilin Görünmez Maliyeti</h2>
+            <div class="card-container">
+                <div class="card">
+                    <i class="fas fa-water"></i>
+                    <h3>Su Kirliliği ve Tüketimi</h3>
+                    <p>Bir pamuklu tişörtün üretimi için yaklaşık 2.700 litre su harcanır. Üretim sırasında kullanılan boyalar ve kimyasallar su ekosistemlerini zehirlemektedir.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-trash-alt"></i>
+                    <h3>Çöp Sahaları ve Atık Dağları</h3>
+                    <p>Dünya genelinde her saniye bir kamyon dolusu tekstil ürünü yakılıyor veya çöp sahalarına atılıyor. Bu atıkların doğada çözünmesi yüzlerce yıl sürer.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-smog"></i>
+                    <h3>Karbon Ayak İzi</h3>
+                    <p>Tekstil endüstrisi, havacılık ve denizcilik taşımacılığının toplamından daha fazla sera gazı emisyonuna neden olmaktadır. Bu durum iklim değişikliğini hızlandırır.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section id="solutions">
+        <div class="container">
+            <h2>Çözümler ve Fırsatlar</h2>
+            <p style="text-align: center; max-width: 800px; margin: 0 auto 2rem auto;">Problem büyük, ama çözümler küçük adımlarla başlar. Platformumuzda bu çözümleri keşfedebilir, kendi projelerinizi yapabilir ve sorularınızı sorabilirsiniz.</p>
+            <div class="card-container">
+                 <div class="card">
+                    <i class="fas fa-users"></i>
+                    <h3>Topluluk Gücü</h3>
+                    <p>Soru-Cevap platformumuzda takıldığınız konuları sorun, deneyimlerinizi paylaşın. Bilgi paylaştıkça büyür ve birlikte daha güçlüyüz!</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-tools"></i>
+                    <h3>DIY (Kendin Yap) Köşesi</h3>
+                    <p>Eski tişörtlerden alışveriş çantası, yıpranmış kazaklardan yastık kılıfı... Onlarca yaratıcı ileri dönüşüm projesiyle atıklara yeni bir hayat verin.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-recycle"></i>
+                    <h3>Bilinçli Tüketim</h3>
+                    <p>Sürdürülebilir markaları nasıl seçeceğinizi, kıyafetlerin ömrünü nasıl uzatacağınızı ve doğru geri dönüşüm yöntemlerini öğrenin.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="inspirations">
+        <div class="container">
+            <h2>İlham Veren Çalışmalar</h2>
+            <p style="text-align: center; max-width: 800px; margin: 0 auto 2rem auto;">Nereden başlayacağınızı bilmiyor musunuz? Aşağıdaki videolardan ilham alarak ilk adımınızı atabilirsiniz.</p>
+            
+            <div class="card-container">
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=utCsLfBm5OI" target="_blank">
+                        <div class="video-thumbnail">
+                            <img src="https://images.unsplash.com/photo-1542295428-333431a47345?q=80&w=2070&auto=format&fit=crop" alt="DIY Projesi 1">
+                            <div class="play-icon"><i class="fa-solid fa-circle-play"></i></div>
+                        </div>
+                    </a>
+                    <div class="video-content">
+                        <h4>Eski Kot Pantolondan Şık Alışveriş Çantası Yapımı</h4>
+                        <img src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=600&q=80" alt="Kot Çanta DIY" style="width:100%;max-width:340px;height:160px;object-fit:cover;border-radius:12px;box-shadow:0 2px 12px #2ecc7133;margin:0.5rem 0 1rem 0;">
+                        <p>Artık giymediğiniz kot pantolonlarınızı atmayın! Bu basit adımlarla onları dayanıklı ve şık bir çantaya dönüştürün.</p>
+                        <a href="https://www.youtube.com/watch?v=utCsLfBm5OI" target="_blank">Videoyu İzle <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=aQRb5foqupQ" target="_blank">
+                        <div class="video-thumbnail">
+                            <img src="https://images.unsplash.com/photo-1618349216334-94e8619623d3?q=80&w=2070&auto=format&fit=crop" alt="DIY Projesi 2">
+                            <div class="play-icon"><i class="fa-solid fa-circle-play"></i></div>
+                        </div>
+                    </a>
+                    <div class="video-content">
+                        <h4>Eski Tişörtlerden Paspas Nasıl Örülür?</h4>
+                        <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80" alt="Renkli Paspas DIY" style="width:100%;max-width:340px;height:160px;object-fit:cover;border-radius:12px;box-shadow:0 2px 12px #e1705533;margin:0.5rem 0 1rem 0;">
+                        <p>Eskimiş, renkli tişörtlerinizi kullanarak evinize özgün ve el yapımı bir paspas yapın. Geri dönüşümün en renkli hali!</p>
+                        <a href="https://www.youtube.com/watch?v=aQRb5foqupQ" target="_blank">Videoyu İzle <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+                 <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=Gp9uCq0y8ac" target="_blank">
+                        <div class="video-thumbnail">
+                            <img src="https://images.unsplash.com/photo-1604648353876-9781d4a8494f?q=80&w=1964&auto=format&fit=crop" alt="DIY Projesi 3">
+                            <div class="play-icon"><i class="fa-solid fa-circle-play"></i></div>
+                        </div>
+                    </a>
+                    <div class="video-content">
+                        <h4>Yıpranmış Kazaklardan Dekoratif Yastık Kılıfı</h4>
+                        <img src="https://images.unsplash.com/photo-1519125323398-675f0ddb6308?auto=format&fit=crop&w=600&q=80" alt="Kazak Yastık DIY" style="width:100%;max-width:340px;height:160px;object-fit:cover;border-radius:12px;box-shadow:0 2px 12px #a29bfe33;margin:0.5rem 0 1rem 0;">
+                        <p>Çekmiş veya sökülmüş yün kazaklarınızı, kış aylarında evinize sıcaklık katacak yumuşacık yastık kılıflarına dönüştürün.</p>
+                        <a href="https://www.youtube.com/watch?v=D3pm-aF5mnA" target="_blank">Videoyu İzle <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="qa">
+        <div class="container">
+            <h2>Topluluğa Sor</h2>
+            <div class="question-form">
+                <h3>Aklınızda bir soru mu var?</h3>
+                <p style="text-align:center; margin-bottom: 2rem;">İleri dönüşüm, leke çıkarma veya kumaş türleri... Sorunuzu yazın, topluluğumuz cevaplasın!</p>
+                <form>
+                    <textarea placeholder="Örn: Pamuklu bir kumaştaki kahve lekesini doğal yollarla nasıl çıkarabilirim?"></textarea>
+                    <button type="submit" class="btn-submit">Sorumu Gönder</button>
+                </form>
+            </div>
+            
+            <div class="qa-feed">
+                <h3>Son Sorulanlar</h3>
+                <div class="qa-item">
+                    <div class="question">
+                        <i class="fa-solid fa-circle-question"></i>
+                        <span>Eskiyen yün kazakları nasıl değerlendirebilirim? Çektiği için giyemiyorum.</span>
+                    </div>
+                    <div class="answer">
+                        <p><strong>Cevap:</strong> Harika bir soru! Yün kazakları keserek içi elyaf dolu oyuncaklar, dekoratif yastıklar veya hatta bardak altlıkları yapabilirsiniz. Keçeleşmiş dokusu dikiş için oldukça uygundur.</p>
+                    </div>
+                </div>
+                <div class="qa-item">
+                    <div class="question">
+                        <i class="fa-solid fa-circle-question"></i>
+                        <span>Kot pantolon paçalarından artan kumaşları atmak istemiyorum, bir fikri olan var mı?</span>
+                    </div>
+                    <div class="answer">
+                        <p><strong>Cevap:</strong> O küçük parçaları biriktirip patchwork (kırkyama) tekniğiyle bir çanta veya masa örtüsü yapabilirsiniz. Ayrıca minik cüzdanlar veya anahtarlıklar yapmak için de idealler.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="donate">
+        <div class="container">
+            <h2>Gezegenimize Nefes Verin</h2>
+            <div class="donate-content">
+                <p class="quote">"Doğa bizim mirasımız değil, çocuklarımızdan ödünç aldığımız bir emanettir."</p>
+                <p>Dönüşüm Atölyesi olarak, projelerimizi ve farkındalık çalışmalarımızı sürdürebilmek için desteğinize ihtiyacımız var. Yapacağınız her küçük bağış, daha temiz bir çevre ve sürdürülebilir bir gelecek için atılmış büyük bir adım olacaktır.</p>
+                <h3>Nereye Bağış Yapabilirsiniz?</h3>
+                <p>Tekstil atıklarıyla mücadele eden ve geri dönüşüm projelerine destek olan güvenilir kuruluşlara yönlendiriyoruz:</p>
+                <ul>
+                    <li><a href="https://www.tema.org.tr/bagis-yap" target="_blank">TEMA Vakfı Tekstil Geri Dönüşüm Projeleri</a></li>
+                    <li><a href="https://www.cevredernegi.org.tr/destek-ol" target="_blank">Çevre Koruma ve Geri Dönüşüm Derneği</a></li>
+                </ul>
+                <a href="#contact" class="btn btn-tertiary" style="margin-top: 2rem;"><i class="fas fa-hand-holding-heart"></i> Bağış Yaparak Destek Olun</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="faq">
+        <div class="container">
+            <h2>Sıkça Sorulan Sorular</h2>
+            <div class="faq-item">
+                <h4>Bu platform ücretli mi?</h4>
+                <p>Hayır, Dönüşüm Atölyesi platformundaki tüm içeriklere (blog, DIY projeleri, soru-cevap) erişim tamamen ücretsizdir. Amacımız bilgiyi yaymaktır.</p>
+            </div>
+            <div class="faq-item">
+                <h4>DIY projeleri için malzemeleri nereden bulabilirim?</h4>
+                <p>Projelerimizin çoğu, evde bulunan eski kıyafetler ve temel dikiş malzemeleri gibi kolayca erişilebilen materyallerle yapılmak üzere tasarlanmıştır.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="container">
+            <h2>Bize Ulaşın ve Konumumuz</h2>
+            <p style="text-align: center;">Fikir, öneri veya iş birliği talepleriniz için bizimle iletişime geçmekten çekinmeyin.</p>
+            <form>
+                <input type="text" placeholder="Adınız" required>
+                <input type="email" placeholder="E-posta Adresiniz" required>
+                <textarea placeholder="Mesajınız" rows="6" required></textarea>
+                <button type="submit" class="btn-primary">Mesajı Gönder</button>
+            </form>
+            
+            <h3>Bizi Ziyaret Edin!</h3>
+            <div style="text-align:center; margin-top:2rem;">
+                <iframe width="100%" height="400" style="max-width:600px; border-radius:12px; box-shadow:0 2px 12px #3498db33; border:0;" src="https://www.openstreetmap.org/export/embed.html?bbox=35.45%2C38.70%2C35.53%2C38.76&amp;layer=mapnik&amp;marker=38.7302%2C35.4907" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                <div style="margin-top:1rem;font-weight:600;font-size:1.1rem;color:#3498db;">Kayseri Haritası</div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Future Textile. Tüm Hakları Saklıdır.</p>
+        </div>
+    </footer>
+
+    <!-- Navigasyon ve harita görseli için ek JS gerekmez -->
+</body>
+</html>
